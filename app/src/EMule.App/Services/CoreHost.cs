@@ -21,6 +21,25 @@ public sealed class CoreHost
         Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads", "eMule");
 
     public string TempDir => Path.Combine(ConfigDir, "Temp");
+
+    /// <summary>
+    /// Whether the core opens its ports on the router with UPnP (on unless turned off in Opzioni).
+    /// Kept in our own file: amuled rewrites amule.conf on exit, and EC cannot change this setting.
+    /// Takes effect the next time the core starts.
+    /// </summary>
+    public bool UpnpEnabled
+    {
+        get
+        {
+            var f = Path.Combine(ConfigDir, "upnp");
+            return !File.Exists(f) || File.ReadAllText(f).Trim() != "0";
+        }
+        set
+        {
+            Directory.CreateDirectory(ConfigDir);
+            File.WriteAllText(Path.Combine(ConfigDir, "upnp"), value ? "1" : "0");
+        }
+    }
     public string LogFile => Path.Combine(ConfigDir, "logfile");
 
     /// <summary>amuled next to our executable (inside eMule.app/Contents/MacOS), or $EMULE_AMULED.</summary>
@@ -128,6 +147,8 @@ public sealed class CoreHost
         conf.SetIfMissing("eMule", "ConnectToKad", "1");
         conf.SetIfMissing("eMule", "Reconnect", "1");
         conf.Set("eMule", "Autoconnect", "1");
+        // like eMule: ask the router to forward our TCP/UDP ports, so we get a High ID without manual setup
+        conf.Set("eMule", "UPnPEnabled", UpnpEnabled ? "1" : "0");
         conf.Set("eMule", "TempDir", TempDir);
         conf.Set("eMule", "IncomingDir", IncomingDir);
         conf.Set("ExternalConnect", "AcceptExternalConnections", "1");

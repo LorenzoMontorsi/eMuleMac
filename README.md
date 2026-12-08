@@ -33,7 +33,7 @@ The toolbar at the top works like eMule's:
 | **Cerca** | Search parameters (name, type, method, size, availability, extension), one tab per search, and the direct eD2K link box. |
 | **File condivisi** | Shared files by folder, with priority and per-file request and transfer statistics. |
 | **Statistiche** | aMule's full statistics tree in Italian, and the download, upload and connections graphs. |
-| **Opzioni** | Nick, speed limits, ports, networks and shared folders. |
+| **Opzioni** | Nick, speed limits, ports, UPnP, networks and shared folders. |
 
 The status bar shows the last log message, users and files (eD2k, with Kad in brackets), upload and download speed (with overhead in brackets), and the eD2K and Kad status.
 
@@ -59,7 +59,15 @@ Not available, because the aMule core does not offer them over EC:
 
 - Finished files go to `~/Downloads/eMule`.
 - Settings, temp files and the core's log are in `~/Library/Application Support/eMuleMac`.
-- If you get a **Low ID**, forward TCP port 4662 and UDP port 4672 on your router to this Mac. UPnP is not built in.
+## High ID and UPnP
+
+The core is built with UPnP (libupnp). When it starts, it asks the router to forward TCP 4662, UDP 4672 and UDP 4665 to this Mac, and removes those forwards when you quit. That is what gives you a **High ID** and Kad without "firewalled". You can turn it off in **Opzioni → Connessione → UPnP**; the change applies the next time eMule starts.
+
+If you still get a **Low ID**:
+
+- **UPnP is off on the router.** Turn it on, or forward the ports above to this Mac by hand.
+- **There are two routers in a row (double NAT)**, for example a mesh system behind the ISP's box. UPnP only opens the ports on the router the Mac is connected to. Either put the second router in access-point (bridge) mode, or, on the ISP's box, forward the ports (or set the DMZ) to the second router's WAN address.
+- **Your ISP uses CGNAT** (the router's WAN address starts with 100.64–100.127). Port forwarding cannot work there. Ask the ISP for a public IPv4 address, or route the core through a VPN or VPS that forwards the ports.
 
 ## Building
 
@@ -68,14 +76,14 @@ You need Xcode Command Line Tools and the .NET 11 SDK.
 ```sh
 git clone --recursive https://github.com/LorenzoMontorsi/eMuleMac.git
 cd eMuleMac
-scripts/fetch-sources.sh      # Boost, Crypto++, wxWidgets, CMake, Ninja (checksums verified)
+scripts/fetch-sources.sh      # Boost, Crypto++, wxWidgets, libupnp, CMake, Ninja (checksums verified)
 scripts/build-app.sh          # deps + amuled (x86_64, arm64) + UI (NativeAOT) -> dist/eMule.app (Universal) + zip
 packaging/build-pkg.sh        # dist/eMule.app -> dist/eMule-<version>-universal.pkg
 ```
 
 `scripts/build-app.sh` runs these steps:
 
-- `scripts/build-deps.sh <arch>`: Boost headers, Crypto++ 8.9.0 and wxWidgets 3.2.12 (base and net only), built as static libraries.
+- `scripts/build-deps.sh <arch>`: Boost headers, Crypto++ 8.9.0, wxWidgets 3.2.12 (base and net only) and libupnp 1.14.31, built as static libraries.
 - `scripts/build-amule.sh <arch>`: `amuled` alone, from the `amule-src` submodule, built with CMake and Ninja. arm64 is cross-compiled.
 - `dotnet publish -r osx-x64|osx-arm64 -p:PublishAot=true`: the UI.
 - `lipo` merges the two architectures into a single bundle.

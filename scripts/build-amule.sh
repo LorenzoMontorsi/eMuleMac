@@ -15,6 +15,10 @@ if [ "$ARCH" != "$(uname -m)" ]; then
     EXTRA+=(-DCMAKE_SYSTEM_NAME=Darwin -DCMAKE_SYSTEM_PROCESSOR="$ARCH" -DCRYPTOPP_VERSION=8.9.0)
 fi
 
+# find only our static libupnp (never a copy from MacPorts or Homebrew)
+export PKG_CONFIG_LIBDIR="$DEPS/lib/pkgconfig"
+unset PKG_CONFIG_PATH
+
 "$CMAKE" -S "$ROOT/amule-src" -B "$BUILD" -G Ninja \
     -DCMAKE_MAKE_PROGRAM="$ROOT/tools/ninja" \
     -DCMAKE_BUILD_TYPE=Release \
@@ -22,9 +26,10 @@ fi
     -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
     -DCMAKE_PREFIX_PATH="$DEPS;$ROOT/deps/common" \
     -DCMAKE_CXX_FLAGS="-I$DEPS/include -I$ROOT/deps/common/include" \
+    -DCMAKE_EXE_LINKER_FLAGS="-L$DEPS/lib" \
     -DwxWidgets_CONFIG_EXECUTABLE="$DEPS/bin/wx-config" \
     -DBUILD_MONOLITHIC=OFF -DBUILD_DAEMON=ON -DBUILD_ED2K=OFF -DBUILD_TESTING=OFF \
-    -DENABLE_UPNP=OFF -DENABLE_NLS=OFF -DENABLE_IP2COUNTRY=OFF \
+    -DENABLE_UPNP=ON -DENABLE_NLS=OFF -DENABLE_IP2COUNTRY=OFF \
     ${EXTRA[@]+"${EXTRA[@]}"}
 "$CMAKE" --build "$BUILD" --target amuled
 ls -la "$BUILD/src/amuled"

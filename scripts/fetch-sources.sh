@@ -21,6 +21,9 @@ fetch cryptopp-8.9.0.tar.gz \
 fetch wxWidgets-3.2.12.tar.bz2 \
     https://github.com/wxWidgets/wxWidgets/releases/download/v3.2.12/wxWidgets-3.2.12.tar.bz2 \
     a62719bb5e1dcc41c1a6fc1eecd499c7ee8521f70402c7b1bb3342a1e16344e0
+fetch libupnp-1.14.31.tar.bz2 \
+    https://github.com/pupnp/pupnp/releases/download/release-1.14.31/libupnp-1.14.31.tar.bz2 \
+    e72c7690d5df862c07e9014f99513f5a94b55f80d916120655f73e11863edf3f
 fetch cmake-4.5.1-macos-universal.tar.gz \
     https://github.com/Kitware/CMake/releases/download/v4.5.1/cmake-4.5.1-macos-universal.tar.gz \
     e1fb288543e4eb2a410e385ecebc64323bda51f0205782f2b094ccd5d572ca2d
@@ -36,6 +39,7 @@ unpack() { # archive destdir
 unpack "$DL/boost-1.92.0-b2-nodocs.tar.xz" "$ROOT/src/boost-1.92.0"
 unpack "$DL/cryptopp-8.9.0.tar.gz" "$ROOT/src/cryptopp-8.9.0"
 unpack "$DL/wxWidgets-3.2.12.tar.bz2" "$ROOT/src/wxWidgets-3.2.12"
+unpack "$DL/libupnp-1.14.31.tar.bz2" "$ROOT/src/libupnp-1.14.31"
 [ -d "$ROOT/tools/CMake.app" ] || tar -xf "$DL/cmake-4.5.1-macos-universal.tar.gz" -C "$ROOT/tools" --strip-components 1
 [ -x "$ROOT/tools/ninja" ] || unzip -o -q "$DL/ninja-mac.zip" -d "$ROOT/tools"
 echo "sources ready"

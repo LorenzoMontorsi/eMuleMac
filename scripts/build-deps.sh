@@ -82,4 +82,15 @@ fi
 if [ ! -d "$PREFIX/include/wx-3.2/wx/osx/cocoa" ]; then
     cp -R "$SRC/wxWidgets-3.2.12/include/wx/osx/." "$PREFIX/include/wx-3.2/wx/osx/"
 fi
+# libupnp (pupnp): lets the core open its ports on the router by itself, like eMule
+if [ ! -f "$PREFIX/lib/libupnp.a" ]; then
+    echo "==> libupnp ($ARCH)"
+    rm -rf "$BUILD/upnp"; mkdir -p "$BUILD/upnp"; cd "$BUILD/upnp"
+    "$SRC/libupnp-1.14.31/configure" --prefix="$PREFIX" --host="$HOST" --build=x86_64-apple-darwin \
+        CC="$CC" CFLAGS="-O2 -mmacosx-version-min=11.0" \
+        --enable-static --disable-shared --disable-samples --disable-blocking-tcp-connections \
+        --disable-debug >/dev/null
+    make -j"$JOBS" >/dev/null
+    make install >/dev/null
+fi
 echo "==> deps $ARCH OK"

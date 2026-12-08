@@ -402,8 +402,9 @@ public partial class MainViewModel : ObservableObject
     {
         if (_client is null || ShowOptions is null) return;
         var prefs = await _client.GetPreferencesAsync();
-        var vm = new OptionsViewModel(prefs, _core.IncomingDir, async p =>
+        var vm = new OptionsViewModel(prefs, _core.IncomingDir, _core.UpnpEnabled, async (p, upnp) =>
         {
+            _core.UpnpEnabled = upnp;
             await _client.SetPreferencesAsync(p);
             await _client.ReloadSharedFilesAsync();
             WindowTitle = $"eMule — {p.Nick}";

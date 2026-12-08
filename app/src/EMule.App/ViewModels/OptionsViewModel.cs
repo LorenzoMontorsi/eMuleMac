@@ -9,13 +9,14 @@ namespace EMule.App.ViewModels;
 public partial class OptionsViewModel : ObservableObject
 {
     private readonly Preferences _prefs;
-    private readonly Func<Preferences, Task> _apply;
+    private readonly Func<Preferences, bool, Task> _apply;
 
-    public OptionsViewModel(Preferences prefs, string incomingDir, Func<Preferences, Task> apply)
+    public OptionsViewModel(Preferences prefs, string incomingDir, bool upnp, Func<Preferences, bool, Task> apply)
     {
         _prefs = prefs;
         _apply = apply;
         Nick = prefs.Nick;
+        Upnp = upnp;
         DownloadCapacity = prefs.DownloadCapacity.ToString();
         UploadCapacity = prefs.UploadCapacity.ToString();
         MaxDownload = prefs.MaxDownload.ToString();
@@ -54,6 +55,7 @@ public partial class OptionsViewModel : ObservableObject
     [ObservableProperty] private bool _udpEnabled;
     [ObservableProperty] private string _maxSources = "";
     [ObservableProperty] private string _maxConnections = "";
+    [ObservableProperty] private bool _upnp;
     [ObservableProperty] private bool _autoConnect;
     [ObservableProperty] private bool _reconnect;
     [ObservableProperty] private bool _ed2k;
@@ -122,14 +124,14 @@ public partial class OptionsViewModel : ObservableObject
     [RelayCommand]
     private async Task ApplyAsync()
     {
-        if (TryBuild()) await _apply(_prefs);
+        if (TryBuild()) await _apply(_prefs, Upnp);
     }
 
     [RelayCommand]
     private async Task OkAsync()
     {
         if (!TryBuild()) return;
-        await _apply(_prefs);
+        await _apply(_prefs, Upnp);
         Close?.Invoke();
     }
 

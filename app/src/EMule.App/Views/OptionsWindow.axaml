@@ -68,6 +68,13 @@
               <CheckBox Grid.Row="1" Grid.Column="2" Margin="12,0,0,0" Content="Attiva UDP" IsChecked="{Binding UdpEnabled}"/>
             </Grid>
           </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="UPnP">
+            <StackPanel Spacing="2">
+              <CheckBox Content="Apri le porte sul router con UPnP" IsChecked="{Binding Upnp}"/>
+              <TextBlock Text="Serve per avere l'ID alto e Kad non firewalled. Vale dal prossimo avvio di eMule."
+                         Opacity="0.7" TextWrapping="Wrap"/>
+            </StackPanel>
+          </HeaderedContentControl>
           <HeaderedContentControl Classes="group" Header="Limiti di connessione">
             <Grid ColumnDefinitions="160,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
               <TextBlock Text="Max fonti per file:"/>
