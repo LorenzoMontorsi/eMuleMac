@@ -1,0 +1,111 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EMule.App.ViewModels"
+        x:Class="EMule.App.Views.OptionsWindow"
+        x:DataType="vm:OptionsViewModel"
+        Title="Opzioni"
+        Width="680" Height="500" CanResize="False"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+
+  <DockPanel Margin="10">
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
+      <TextBlock Text="{Binding Error}" Foreground="#C00000" VerticalAlignment="Center" Margin="0,0,12,0"
+                 TextWrapping="Wrap" MaxWidth="360"/>
+      <Button Content="OK" Command="{Binding OkCommand}" IsDefault="True" MinWidth="80" HorizontalContentAlignment="Center"/>
+      <Button Content="Annulla" Command="{Binding CancelCommand}" IsCancel="True" MinWidth="80" HorizontalContentAlignment="Center"/>
+      <Button Content="Applica" Command="{Binding ApplyCommand}" MinWidth="80" HorizontalContentAlignment="Center"/>
+    </StackPanel>
+
+    <ListBox DockPanel.Dock="Left" Width="150" Margin="0,0,10,0" ItemsSource="{Binding Pages}"
+             SelectedIndex="{Binding PageIndex}" Background="White" BorderThickness="1"
+             BorderBrush="{StaticResource LineBrush}"/>
+
+    <Panel>
+      <Panel.Styles>
+        <Style Selector="TextBox"><Setter Property="Width" Value="90"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
+        <Style Selector="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+      </Panel.Styles>
+
+      <!-- Generale -->
+      <StackPanel IsVisible="{Binding IsGeneral}">
+        <HeaderedContentControl Classes="group" Header="Nome utente">
+          <TextBox Text="{Binding Nick}" Width="300"/>
+        </HeaderedContentControl>
+      </StackPanel>
+
+      <!-- Connessione -->
+      <ScrollViewer IsVisible="{Binding IsConnection}">
+        <StackPanel>
+          <HeaderedContentControl Classes="group" Header="Capacità (per le statistiche)">
+            <Grid ColumnDefinitions="160,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+              <TextBlock Text="Download:"/>
+              <TextBox Grid.Column="1" Text="{Binding DownloadCapacity}"/>
+              <TextBlock Grid.Column="2" Text=" KB/s"/>
+              <TextBlock Grid.Row="1" Text="Upload:"/>
+              <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding UploadCapacity}"/>
+              <TextBlock Grid.Row="1" Grid.Column="2" Text=" KB/s"/>
+            </Grid>
+          </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="Limiti (0 = illimitato)">
+            <Grid ColumnDefinitions="160,Auto,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+              <TextBlock Text="Download:"/>
+              <TextBox Grid.Column="1" Text="{Binding MaxDownload}"/>
+              <TextBlock Grid.Column="2" Text=" KB/s"/>
+              <TextBlock Grid.Row="1" Text="Upload:"/>
+              <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxUpload}"/>
+              <TextBlock Grid.Row="1" Grid.Column="2" Text=" KB/s"/>
+              <TextBlock Grid.Row="2" Text="Banda per slot di upload:"/>
+              <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SlotAllocation}"/>
+              <TextBlock Grid.Row="2" Grid.Column="2" Text=" KB/s"/>
+            </Grid>
+          </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="Porte client (servono al riavvio)">
+            <Grid ColumnDefinitions="160,Auto,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+              <TextBlock Text="TCP:"/>
+              <TextBox Grid.Column="1" Text="{Binding TcpPort}"/>
+              <TextBlock Grid.Row="1" Text="UDP:"/>
+              <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding UdpPort}"/>
+              <CheckBox Grid.Row="1" Grid.Column="2" Margin="12,0,0,0" Content="Attiva UDP" IsChecked="{Binding UdpEnabled}"/>
+            </Grid>
+          </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="Limiti di connessione">
+            <Grid ColumnDefinitions="160,Auto" RowDefinitions="Auto,Auto" RowSpacing="4">
+              <TextBlock Text="Max fonti per file:"/>
+              <TextBox Grid.Column="1" Text="{Binding MaxSources}"/>
+              <TextBlock Grid.Row="1" Text="Max connessioni:"/>
+              <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding MaxConnections}"/>
+            </Grid>
+          </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="Reti">
+            <StackPanel Spacing="2">
+              <CheckBox Content="eD2K" IsChecked="{Binding Ed2k}"/>
+              <CheckBox Content="Kad" IsChecked="{Binding Kad}"/>
+              <CheckBox Content="Connetti automaticamente all'avvio" IsChecked="{Binding AutoConnect}"/>
+              <CheckBox Content="Riconnetti in caso di perdita della connessione" IsChecked="{Binding Reconnect}"/>
+            </StackPanel>
+          </HeaderedContentControl>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Cartelle -->
+      <DockPanel IsVisible="{Binding IsDirectories}">
+        <HeaderedContentControl DockPanel.Dock="Top" Classes="group" Header="Cartella file in entrata">
+          <SelectableTextBlock Text="{Binding IncomingDir}" TextWrapping="Wrap"/>
+        </HeaderedContentControl>
+        <HeaderedContentControl DockPanel.Dock="Top" Classes="group" Header="Cartella file temporanei">
+          <SelectableTextBlock Text="{Binding TempDir}" TextWrapping="Wrap"/>
+        </HeaderedContentControl>
+        <HeaderedContentControl Classes="group" Header="Cartelle condivise">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+              <Button Content="Aggiungi cartella…" Command="{Binding AddSharedDirCommand}"/>
+              <Button Content="Rimuovi" Command="{Binding RemoveSharedDirCommand}"/>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding SharedDirs}" SelectedItem="{Binding SelectedSharedDir}" Background="White"
+                     BorderThickness="1" BorderBrush="{StaticResource LineBrush}" MinHeight="120"/>
+          </DockPanel>
+        </HeaderedContentControl>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</Window>

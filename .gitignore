@@ -1,0 +1,10 @@
+.DS_Store
+/build/
+/deps/
+/dist/
+/downloads/
+/src/
+/tools/
+*.log
+bin/
+obj/

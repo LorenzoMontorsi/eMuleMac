@@ -1,0 +1,3 @@
+[submodule "amule-src"]
+	path = amule-src
+	url = https://github.com/amule-project/amule.git

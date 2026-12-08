@@ -1,0 +1,268 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="EMule.App.App"
+             Name="eMule"
+             RequestedThemeVariant="Light">
+
+  <Application.Resources>
+    <!-- Toolbar icons, 32x32, drawn for this app in the spirit of eMule's toolbar -->
+
+    <!-- connect: a globe, green / yellow / grey for connected / connecting / disconnected -->
+    <DrawingImage x:Key="IconConnected">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#2E9E3E" Geometry="M16,2 A14,14 0 1 1 15.99,2 Z">
+          <GeometryDrawing.Pen><Pen Brush="#1B6B26" Thickness="1.2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M2,16 L30,16 M16,2 L16,30 M5,8 Q16,12 27,8 M5,24 Q16,20 27,24 M16,2 Q6,16 16,30 M16,2 Q26,16 16,30">
+          <GeometryDrawing.Pen><Pen Brush="#D8F5DC" Thickness="1.2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+    <DrawingImage x:Key="IconConnecting">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#E8B417" Geometry="M16,2 A14,14 0 1 1 15.99,2 Z">
+          <GeometryDrawing.Pen><Pen Brush="#9C7600" Thickness="1.2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M2,16 L30,16 M16,2 L16,30 M5,8 Q16,12 27,8 M5,24 Q16,20 27,24 M16,2 Q6,16 16,30 M16,2 Q26,16 16,30">
+          <GeometryDrawing.Pen><Pen Brush="#FFF4CC" Thickness="1.2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+    <DrawingImage x:Key="IconDisconnected">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#9A9A9A" Geometry="M16,2 A14,14 0 1 1 15.99,2 Z">
+          <GeometryDrawing.Pen><Pen Brush="#606060" Thickness="1.2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M2,16 L30,16 M16,2 L16,30 M5,8 Q16,12 27,8 M5,24 Q16,20 27,24 M16,2 Q6,16 16,30 M16,2 Q26,16 16,30">
+          <GeometryDrawing.Pen><Pen Brush="#E6E6E6" Thickness="1.2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M20,20 L29,29 M29,20 L20,29">
+          <GeometryDrawing.Pen><Pen Brush="#D42020" Thickness="3" LineCap="Round"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- Kad: a mesh of nodes -->
+    <DrawingImage x:Key="IconKad">
+      <DrawingGroup>
+        <GeometryDrawing Geometry="M16,5 L6,14 L10,27 L23,27 L27,13 Z M16,5 L16,17 L6,14 M16,17 L10,27 M16,17 L23,27 M16,17 L27,13">
+          <GeometryDrawing.Pen><Pen Brush="#3C6FB4" Thickness="1.5"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#2F80ED" Geometry="M16,2 A3,3 0 1 1 15.99,2 Z M6,11 A3,3 0 1 1 5.99,11 Z M27,10 A3,3 0 1 1 26.99,10 Z M10,24 A3,3 0 1 1 9.99,24 Z M23,24 A3,3 0 1 1 22.99,24 Z"/>
+        <GeometryDrawing Brush="#F2A900" Geometry="M16,13.5 A3.5,3.5 0 1 1 15.99,13.5 Z"/>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- servers: a rack of three units -->
+    <DrawingImage x:Key="IconServers">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#7B8794" Geometry="M5,3 H27 V11 H5 Z M5,12 H27 V20 H5 Z M5,21 H27 V29 H5 Z">
+          <GeometryDrawing.Pen><Pen Brush="#46505A" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#C9D1D9" Geometry="M8,6 H19 V8 H8 Z M8,15 H19 V17 H8 Z M8,24 H19 V26 H8 Z"/>
+        <GeometryDrawing Brush="#33D35A" Geometry="M22,5.5 A1.6,1.6 0 1 1 21.99,5.5 Z M22,14.5 A1.6,1.6 0 1 1 21.99,14.5 Z"/>
+        <GeometryDrawing Brush="#F2A900" Geometry="M22,23.5 A1.6,1.6 0 1 1 21.99,23.5 Z"/>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- transfers: down and up arrows -->
+    <DrawingImage x:Key="IconTransfers">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#2E9E3E" Geometry="M7,3 H14 V17 H19 L10.5,28 L2,17 H7 Z">
+          <GeometryDrawing.Pen><Pen Brush="#1B6B26" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#E0553A" Geometry="M18,29 H25 V15 H30 L21.5,4 L13,15 H18 Z">
+          <GeometryDrawing.Pen><Pen Brush="#9C2D17" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- search: a magnifying glass -->
+    <DrawingImage x:Key="IconSearch">
+      <DrawingGroup>
+        <GeometryDrawing Geometry="M19,19 L28,28">
+          <GeometryDrawing.Pen><Pen Brush="#7A4A1E" Thickness="5" LineCap="Round"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#BFE3FF" Geometry="M13,3 A10,10 0 1 1 12.99,3 Z">
+          <GeometryDrawing.Pen><Pen Brush="#2F5D8A" Thickness="2.5"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Geometry="M8,10 Q10,7 13,7">
+          <GeometryDrawing.Pen><Pen Brush="White" Thickness="2" LineCap="Round"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- shared files: a folder with an outgoing arrow -->
+    <DrawingImage x:Key="IconShared">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#E0A526" Geometry="M2,8 H12 L14,10 H28 V27 H2 Z">
+          <GeometryDrawing.Pen><Pen Brush="#9C6E0C" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#F6C64B" Geometry="M2,13 H28 V27 H2 Z"/>
+        <GeometryDrawing Brush="#2F80ED" Geometry="M16,24 V18 H12 L20,11 L28,18 H24 V24 Z">
+          <GeometryDrawing.Pen><Pen Brush="#1C4F99" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- statistics: a bar chart -->
+    <DrawingImage x:Key="IconStats">
+      <DrawingGroup>
+        <GeometryDrawing Geometry="M3,3 V29 H30">
+          <GeometryDrawing.Pen><Pen Brush="#404040" Thickness="2"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#E0553A" Geometry="M7,17 H12 V28 H7 Z"/>
+        <GeometryDrawing Brush="#2E9E3E" Geometry="M14,9 H19 V28 H14 Z"/>
+        <GeometryDrawing Brush="#2F80ED" Geometry="M21,13 H26 V28 H21 Z"/>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- options: a gear -->
+    <DrawingImage x:Key="IconOptions">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#8A939C" Geometry="M16.00,5.50 L18.73,2.27 L21.36,3.07 L21.83,7.27 L23.42,8.58 L27.64,8.22 L28.93,10.64 L26.30,13.95 L26.50,16.00 L29.73,18.73 L28.93,21.36 L24.73,21.83 L23.42,23.42 L23.78,27.64 L21.36,28.93 L18.05,26.30 L16.00,26.50 L13.27,29.73 L10.64,28.93 L10.17,24.73 L8.58,23.42 L4.36,23.78 L3.07,21.36 L5.70,18.05 L5.50,16.00 L2.27,13.27 L3.07,10.64 L7.27,10.17 L8.58,8.58 L8.22,4.36 L10.64,3.07 L13.95,5.70 Z">
+          <GeometryDrawing.Pen><Pen Brush="#4E565E" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="#F0F0F0" Geometry="M16,11 A5,5 0 1 1 15.99,11 Z">
+          <GeometryDrawing.Pen><Pen Brush="#4E565E" Thickness="1"/></GeometryDrawing.Pen>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <!-- small status-bar lights -->
+    <DrawingImage x:Key="LedGreen"><GeometryDrawing Brush="#2EBD4A" Geometry="M6,1 A5,5 0 1 1 5.99,1 Z"><GeometryDrawing.Pen><Pen Brush="#1B6B26" Thickness="1"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage>
+    <DrawingImage x:Key="LedYellow"><GeometryDrawing Brush="#F2C200" Geometry="M6,1 A5,5 0 1 1 5.99,1 Z"><GeometryDrawing.Pen><Pen Brush="#9C7600" Thickness="1"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage>
+    <DrawingImage x:Key="LedRed"><GeometryDrawing Brush="#D93A2B" Geometry="M6,1 A5,5 0 1 1 5.99,1 Z"><GeometryDrawing.Pen><Pen Brush="#7A1A10" Thickness="1"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage>
+
+    <!-- small folder for lists -->
+    <DrawingImage x:Key="IconFolderSmall">
+      <DrawingGroup>
+        <GeometryDrawing Brush="#E0A526" Geometry="M1,3 H6 L7,4 H15 V14 H1 Z"/>
+        <GeometryDrawing Brush="#F6C64B" Geometry="M1,6 H15 V14 H1 Z"/>
+      </DrawingGroup>
+    </DrawingImage>
+
+    <SolidColorBrush x:Key="FrameBrush" Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#A0A0A0"/>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme DensityStyle="Compact"/>
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml"/>
+
+    <Style Selector="Window">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Background" Value="{StaticResource FrameBrush}"/>
+    </Style>
+
+    <!-- eMule-style toolbar: big icon over a label, sunken when it is the current window -->
+    <Style Selector="RadioButton.tb, Button.tb">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="bd" Background="Transparent" BorderThickness="1" BorderBrush="Transparent"
+                  CornerRadius="2" Padding="8,3" Margin="1,0" MinWidth="74">
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center"/>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.tb:pointerover /template/ Border#bd, Button.tb:pointerover /template/ Border#bd">
+      <Setter Property="Background" Value="#E5F1FB"/>
+      <Setter Property="BorderBrush" Value="#7EB4EA"/>
+    </Style>
+    <Style Selector="RadioButton.tb:checked /template/ Border#bd, Button.tb:pressed /template/ Border#bd">
+      <Setter Property="Background" Value="#CCE4F7"/>
+      <Setter Property="BorderBrush" Value="#3C7FB1"/>
+    </Style>
+    <Style Selector="RadioButton.tb:disabled, Button.tb:disabled">
+      <Setter Property="Opacity" Value="0.45"/>
+    </Style>
+    <Style Selector="StackPanel.tbc > Image">
+      <Setter Property="Width" Value="32"/>
+      <Setter Property="Height" Value="32"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="StackPanel.tbc > TextBlock">
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="0,2,0,0"/>
+    </Style>
+
+    <!-- titled frame, like a Windows group box -->
+    <Style Selector="HeaderedContentControl.group">
+      <Setter Property="Margin" Value="0,0,0,8"/>
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid RowDefinitions="Auto,*">
+            <Border Grid.Row="0" Grid.RowSpan="2" Margin="0,8,0,0" BorderThickness="1" CornerRadius="3"
+                    BorderBrush="#C0C0C0"/>
+            <Border Grid.Row="0" HorizontalAlignment="Left" Margin="8,0,0,0" Padding="3,0"
+                    Background="{StaticResource FrameBrush}">
+              <ContentPresenter Content="{TemplateBinding Header}"/>
+            </Border>
+            <ContentPresenter Grid.Row="1" Margin="10,4,10,10" Content="{TemplateBinding Content}"/>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+
+    <!-- section captions above the lists ("Download (3)") -->
+    <Style Selector="TextBlock.caption">
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Image.caption">
+      <Setter Property="Width" Value="18"/>
+      <Setter Property="Height" Value="18"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+    </Style>
+
+    <!-- compact lists with white background, as in eMule -->
+    <Style Selector="DataGrid">
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="BorderBrush" Value="{StaticResource LineBrush}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="RowHeight" Value="20"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="GridLinesVisibility" Value="None"/>
+      <Setter Property="HeadersVisibility" Value="Column"/>
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="CanUserResizeColumns" Value="True"/>
+      <Setter Property="CanUserReorderColumns" Value="True"/>
+      <Setter Property="CanUserSortColumns" Value="True"/>
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="MinHeight" Value="22"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="Background" Value="#F7F7F7"/>
+    </Style>
+    <Style Selector="DataGridCell">
+      <Setter Property="MinHeight" Value="20"/>
+      <Setter Property="Padding" Value="4,0"/>
+      <Setter Property="FontSize" Value="12"/>
+    </Style>
+    <Style Selector="DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+      <Setter Property="Fill" Value="#3399FF"/>
+      <Setter Property="Opacity" Value="1"/>
+    </Style>
+    <Style Selector="DataGridRow:selected">
+      <Setter Property="Foreground" Value="White"/>
+    </Style>
+
+    <Style Selector="TextBox.log">
+      <Setter Property="IsReadOnly" Value="True"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="AcceptsReturn" Value="True"/>
+      <Setter Property="FontFamily" Value="Menlo, Monaco, monospace"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="Background" Value="White"/>
+      <Setter Property="CornerRadius" Value="0"/>
+    </Style>
+
+    <Style Selector="TreeView.stats TreeViewItem">
+      <Setter Property="MinHeight" Value="20"/>
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+  </Application.Styles>
+</Application>

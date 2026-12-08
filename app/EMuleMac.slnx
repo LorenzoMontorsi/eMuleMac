@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EMule.Ec/EMule.Ec.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EMule.Ec.Tests/EMule.Ec.Tests.csproj" />
+  </Folder>
+</Solution>

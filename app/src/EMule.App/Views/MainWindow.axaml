@@ -1,0 +1,534 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EMule.App.ViewModels"
+        xmlns:v="using:EMule.App.Views"
+        xmlns:c="using:EMule.App.Controls"
+        x:Class="EMule.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="{Binding WindowTitle}"
+        Width="1200" Height="760" MinWidth="900" MinHeight="520"
+        WindowStartupLocation="CenterScreen">
+
+  <DockPanel>
+
+    <!-- ===================== toolbar, as in eMule ===================== -->
+    <Border DockPanel.Dock="Top" Padding="6,4" BorderThickness="0,0,0,1" BorderBrush="{StaticResource LineBrush}"
+            Background="{StaticResource FrameBrush}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Classes="tb" Command="{Binding OpenOptionsCommand}" IsEnabled="{Binding CoreReady}">
+          <StackPanel Classes="tbc">
+            <Image Source="{StaticResource IconOptions}"/>
+            <TextBlock Text="Opzioni"/>
+          </StackPanel>
+        </Button>
+        <StackPanel Orientation="Horizontal">
+          <Button Classes="tb" Command="{Binding ToggleConnectCommand}" IsEnabled="{Binding CoreReady}" MinWidth="86">
+            <StackPanel Classes="tbc">
+              <Image Source="{Binding ConnectState, Converter={x:Static v:Conv.Globe}}"/>
+              <TextBlock Text="{Binding ConnectButtonText}"/>
+            </StackPanel>
+          </Button>
+          <Border Width="1" Margin="6,4" Background="{StaticResource LineBrush}"/>
+          <RadioButton Classes="tb" GroupName="page" IsChecked="{Binding IsKadPage}">
+            <StackPanel Classes="tbc"><Image Source="{StaticResource IconKad}"/><TextBlock Text="Kad"/></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="tb" GroupName="page" IsChecked="{Binding IsServersPage}">
+            <StackPanel Classes="tbc"><Image Source="{StaticResource IconServers}"/><TextBlock Text="Server"/></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="tb" GroupName="page" IsChecked="{Binding IsTransfersPage}">
+            <StackPanel Classes="tbc"><Image Source="{StaticResource IconTransfers}"/><TextBlock Text="Trasferimenti"/></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="tb" GroupName="page" IsChecked="{Binding IsSearchPage}">
+            <StackPanel Classes="tbc"><Image Source="{StaticResource IconSearch}"/><TextBlock Text="Cerca"/></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="tb" GroupName="page" IsChecked="{Binding IsSharedPage}">
+            <StackPanel Classes="tbc"><Image Source="{StaticResource IconShared}"/><TextBlock Text="File condivisi"/></StackPanel>
+          </RadioButton>
+          <RadioButton Classes="tb" GroupName="page" IsChecked="{Binding IsStatsPage}">
+            <StackPanel Classes="tbc"><Image Source="{StaticResource IconStats}"/><TextBlock Text="Statistiche"/></StackPanel>
+          </RadioButton>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- ===================== status bar ===================== -->
+    <Border DockPanel.Dock="Bottom" BorderThickness="0,1,0,0" BorderBrush="{StaticResource LineBrush}" Padding="4,3">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <TextBlock Grid.Column="0" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                   Margin="4,0"/>
+        <Border Grid.Column="1" BorderThickness="1,0,0,0" BorderBrush="{StaticResource LineBrush}" Padding="10,0">
+          <TextBlock Text="{Binding UsersText}" VerticalAlignment="Center"/>
+        </Border>
+        <Border Grid.Column="2" BorderThickness="1,0,0,0" BorderBrush="{StaticResource LineBrush}" Padding="10,0">
+          <TextBlock Text="{Binding UpDownText}" VerticalAlignment="Center"/>
+        </Border>
+        <Border Grid.Column="3" BorderThickness="1,0,0,0" BorderBrush="{StaticResource LineBrush}" Padding="10,0">
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <Image Width="12" Height="12" Source="{Binding Ed2kState, Converter={x:Static v:Conv.Led}}"/>
+            <Image Width="12" Height="12" Source="{Binding KadState, Converter={x:Static v:Conv.Led}}"/>
+            <TextBlock Text="{Binding NetworkText}" VerticalAlignment="Center" Margin="4,0,0,0"/>
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <Panel Margin="8,6,8,6" IsEnabled="{Binding CoreReady}">
+
+      <!-- ===================== Kad ===================== -->
+      <Grid IsVisible="{Binding IsKadPage}" ColumnDefinitions="*,12,270" RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,4">
+          <Image Classes="caption" Source="{StaticResource IconKad}"/>
+          <TextBlock Classes="caption" Text="{Binding KadNodesText, StringFormat='Contatti ({0})'}"/>
+        </StackPanel>
+        <Border Grid.Row="1" Grid.Column="0" BorderThickness="1" BorderBrush="{StaticResource LineBrush}">
+          <c:StatGraph Data="{Binding KadGraph}" Title="Contatti Kad"/>
+        </Border>
+        <HeaderedContentControl Grid.Row="2" Grid.Column="0" Classes="group" Header="Info Kad" Margin="0,8,0,0">
+          <Grid ColumnDefinitions="Auto,*,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0,2">
+            <Grid.Styles>
+              <Style Selector="TextBlock"><Setter Property="Margin" Value="0,2,16,2"/></Style>
+            </Grid.Styles>
+            <TextBlock Grid.Row="0" Grid.Column="0" Text="Stato:"/>
+            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding KadStatusText}" FontWeight="SemiBold"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Text="Firewalled:"/>
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding KadFirewalledText}"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Text="IP:"/>
+            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding KadIpText}"/>
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="Utenti:"/>
+            <TextBlock Grid.Row="0" Grid.Column="3" Text="{Binding KadUsersText}"/>
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="File:"/>
+            <TextBlock Grid.Row="1" Grid.Column="3" Text="{Binding KadFilesText}"/>
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="Contatti:"/>
+            <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding KadNodesText}"/>
+            <TextBlock Grid.Row="3" Grid.Column="0" Text="Indicizzati:"/>
+            <TextBlock Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Text="{Binding KadIndexedText}"/>
+          </Grid>
+        </HeaderedContentControl>
+
+        <StackPanel Grid.Row="0" Grid.RowSpan="3" Grid.Column="2">
+          <HeaderedContentControl Classes="group" Header="Kad">
+            <StackPanel Spacing="6">
+              <TextBlock Text="{Binding KadStatusText, StringFormat='Stato: {0}'}"/>
+              <Button Content="{Binding KadButtonText}" Command="{Binding ToggleKadCommand}" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"/>
+            </StackPanel>
+          </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="Bootstrap">
+            <Grid ColumnDefinitions="*,8,70" RowDefinitions="Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="IP o indirizzo"/>
+              <TextBlock Grid.Row="0" Grid.Column="2" Text="Porta"/>
+              <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding BootstrapIp}"/>
+              <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding BootstrapPort}"/>
+              <Button Grid.Row="2" Grid.ColumnSpan="3" Margin="0,6,0,0" Content="Bootstrap" Command="{Binding BootstrapCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+            </Grid>
+          </HeaderedContentControl>
+          <HeaderedContentControl Classes="group" Header="nodes.dat da URL">
+            <StackPanel Spacing="6">
+              <TextBox Text="{Binding NodesUrl}"/>
+              <Button Content="Aggiorna" Command="{Binding UpdateNodesCommand}" HorizontalAlignment="Stretch"
+                      HorizontalContentAlignment="Center"/>
+            </StackPanel>
+          </HeaderedContentControl>
+        </StackPanel>
+      </Grid>
+
+      <!-- ===================== Server ===================== -->
+      <Grid IsVisible="{Binding IsServersPage}" ColumnDefinitions="*,12,250" RowDefinitions="Auto,*,6,210">
+        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,4">
+          <Image Classes="caption" Source="{StaticResource IconServers}"/>
+          <TextBlock Classes="caption" Text="{Binding ServersHeader}"/>
+        </StackPanel>
+        <DataGrid x:Name="ServersGrid" Grid.Row="1" Grid.Column="0" ItemsSource="{Binding Servers}"
+                  SelectedItem="{Binding SelectedServer}" SelectionMode="Single">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Connetti a questo server" Command="{Binding ConnectToServerCommand}" CommandParameter="{x:Null}"/>
+              <Separator/>
+              <MenuItem Header="Rimuovi server" Command="{Binding RemoveServerCommand}"/>
+              <Separator/>
+              <MenuItem Header="Copia link eD2K negli appunti" Command="{Binding CopyServerLinkCommand}"/>
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Nome server" Width="200" SortMemberPath="Name">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ServerItem">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis"
+                             Classes.current="{Binding Current}">
+                    <TextBlock.Styles>
+                      <Style Selector="TextBlock.current"><Setter Property="FontWeight" Value="Bold"/></Style>
+                    </TextBlock.Styles>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="IP" Binding="{Binding Address}" Width="150"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Descrizione" Binding="{Binding Description}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Ping" Binding="{Binding PingText}" Width="55" SortMemberPath="Ping"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Utenti" Binding="{Binding UsersText}" Width="80" SortMemberPath="Users"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Max utenti" Binding="{Binding MaxUsersText}" Width="85" SortMemberPath="MaxUsers"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="File" Binding="{Binding FilesText}" Width="95" SortMemberPath="Files"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Preferenza" Binding="{Binding PriorityText}" Width="80"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Fallimenti" Binding="{Binding Failed}" Width="75"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Statico" Binding="{Binding StaticText}" Width="60"/>
+            <DataGridTextColumn x:DataType="vm:ServerItem" Header="Versione" Binding="{Binding Version}" Width="80"/>
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="2" Grid.Column="0" ResizeDirection="Rows" Background="Transparent"/>
+
+        <TabControl Grid.Row="3" Grid.Column="0" Padding="0,4,0,0">
+          <TabItem Header="Info server" FontSize="12">
+            <DockPanel>
+              <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,4,0,0" Content="Pulisci"
+                      Command="{Binding ClearServerInfoCommand}"/>
+              <TextBox x:Name="ServerInfoBox" Classes="log" Text="{Binding ServerInfoText}"/>
+            </DockPanel>
+          </TabItem>
+          <TabItem Header="Log" FontSize="12">
+            <DockPanel>
+              <Button DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,4,0,0" Content="Pulisci"
+                      Command="{Binding ClearLogCommand}"/>
+              <TextBox x:Name="LogBox" Classes="log" Text="{Binding LogText}"/>
+            </DockPanel>
+          </TabItem>
+        </TabControl>
+
+        <ScrollViewer Grid.Row="0" Grid.RowSpan="4" Grid.Column="2">
+          <StackPanel>
+            <HeaderedContentControl Classes="group" Header="Nuovo server">
+              <Grid ColumnDefinitions="*,8,70" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="IP o indirizzo"/>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Porta"/>
+                <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding NewServerAddress}"/>
+                <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding NewServerPort}"/>
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Text="Nome" Margin="0,6,0,0"/>
+                <TextBox Grid.Row="3" Grid.ColumnSpan="3" Text="{Binding NewServerName}"/>
+                <Button Grid.Row="4" Grid.ColumnSpan="3" Margin="0,6,0,0" Content="Aggiungi alla lista"
+                        Command="{Binding AddServerCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              </Grid>
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="group" Header="Aggiorna server.met da URL">
+              <StackPanel Spacing="6">
+                <TextBox Text="{Binding ServerMetUrl}"/>
+                <Button Content="Aggiorna" Command="{Binding UpdateServerMetCommand}" HorizontalAlignment="Stretch"
+                        HorizontalContentAlignment="Center"/>
+              </StackPanel>
+            </HeaderedContentControl>
+            <HeaderedContentControl Classes="group" Header="Mie info">
+              <SelectableTextBlock Text="{Binding MyInfoText}" TextWrapping="Wrap"/>
+            </HeaderedContentControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- ===================== Trasferimenti ===================== -->
+      <Grid IsVisible="{Binding IsTransfersPage}" RowDefinitions="Auto,*,6,Auto,220">
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,4">
+          <Image Classes="caption" Source="{StaticResource IconTransfers}"/>
+          <TextBlock Classes="caption" Text="{Binding DownloadsHeader}"/>
+        </StackPanel>
+        <DataGrid x:Name="DownloadsGrid" Grid.Row="1" ItemsSource="{Binding Downloads}"
+                  SelectedItem="{Binding SelectedDownload}" SelectionMode="Extended">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Priorità download">
+                <MenuItem Header="Bassa" Command="{Binding SetPriorityCommand}" CommandParameter="0"/>
+                <MenuItem Header="Normale" Command="{Binding SetPriorityCommand}" CommandParameter="1"/>
+                <MenuItem Header="Alta" Command="{Binding SetPriorityCommand}" CommandParameter="2"/>
+                <MenuItem Header="Auto" Command="{Binding SetPriorityCommand}" CommandParameter="5"/>
+              </MenuItem>
+              <Separator/>
+              <MenuItem Header="Annulla" Command="{Binding CancelDownloadCommand}" InputGesture="Delete"/>
+              <MenuItem Header="Ferma" Command="{Binding StopCommand}"/>
+              <MenuItem Header="Pausa" Command="{Binding PauseCommand}"/>
+              <MenuItem Header="Riprendi" Command="{Binding ResumeCommand}"/>
+              <Separator/>
+              <MenuItem Header="Apri file" Command="{Binding OpenDownloadedFileCommand}"/>
+              <MenuItem Header="Mostra nel Finder" Command="{Binding RevealDownloadedFileCommand}"/>
+              <MenuItem Header="Apri cartella file in entrata" Command="{Binding OpenDownloadsFolderCommand}"/>
+              <Separator/>
+              <MenuItem Header="Togli completati" Command="{Binding ClearCompletedCommand}"/>
+              <Separator/>
+              <MenuItem Header="Copia link eD2K negli appunti" Command="{Binding CopyDownloadLinkCommand}"/>
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Nome file" Binding="{Binding Name}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Dimensione" Binding="{Binding SizeText}" Width="90" SortMemberPath="Size"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Completati" Binding="{Binding TransferredText}" Width="90" SortMemberPath="Transferred"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Velocità" Binding="{Binding SpeedText}" Width="80" SortMemberPath="Speed"/>
+            <DataGridTemplateColumn Header="Progresso" Width="170" SortMemberPath="Percent">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:DownloadItem">
+                  <c:PartBar Percent="{Binding Percent}" State="{Binding BarState}" Margin="2,0"/>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Fonti" Binding="{Binding SourcesText}" Width="80" SortMemberPath="Sources"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Priorità" Binding="{Binding PriorityText}" Width="105"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Stato" Binding="{Binding StateText}" Width="115"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Rimanenti" Binding="{Binding RemainingText}" Width="130" SortMemberPath="RemainingSeconds"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Visto completo" Binding="{Binding LastSeenCompleteText}" Width="130"/>
+            <DataGridTextColumn x:DataType="vm:DownloadItem" Header="Ultima ricezione" Binding="{Binding LastReceivedText}" Width="130"/>
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="2" ResizeDirection="Rows" Background="Transparent"/>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,4">
+          <Image Classes="caption" Source="{StaticResource IconTransfers}"/>
+          <TextBlock Classes="caption" Text="{Binding UploadsHeader}"/>
+        </StackPanel>
+        <DataGrid Grid.Row="4" ItemsSource="{Binding Uploads}" SelectionMode="Single">
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="Nome utente" Binding="{Binding UserName}" Width="170"/>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="File" Binding="{Binding FileName}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="Velocità" Binding="{Binding SpeedText}" Width="80" SortMemberPath="Speed"/>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="Trasferiti" Binding="{Binding SessionText}" Width="90"/>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="Inviati / Ricevuti (totale)" Binding="{Binding TotalText}" Width="170"/>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="Client" Binding="{Binding Software}" Width="120"/>
+            <DataGridTextColumn x:DataType="vm:UploadItem" Header="IP" Binding="{Binding Address}" Width="110"/>
+          </DataGrid.Columns>
+        </DataGrid>
+      </Grid>
+
+      <!-- ===================== Cerca ===================== -->
+      <Grid IsVisible="{Binding IsSearchPage}" RowDefinitions="Auto,Auto,*,Auto">
+        <Grid Grid.Row="0" ColumnDefinitions="*,12,330">
+          <HeaderedContentControl Grid.Column="0" Classes="group" Header="Parametri di ricerca">
+            <Grid ColumnDefinitions="*,16,Auto,16,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
+              <TextBlock Grid.Row="0" Grid.Column="0" Text="Nome"/>
+              <TextBox Grid.Row="1" Grid.Column="0" x:Name="SearchBox" Text="{Binding SearchText}">
+                <TextBox.KeyBindings>
+                  <KeyBinding Gesture="Enter" Command="{Binding SearchCommand}"/>
+                </TextBox.KeyBindings>
+              </TextBox>
+              <Grid Grid.Row="2" Grid.RowSpan="2" Grid.Column="0" ColumnDefinitions="*,8,*" RowDefinitions="Auto,Auto"
+                    Margin="0,6,0,0">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="Tipo"/>
+                <ComboBox Grid.Row="1" Grid.Column="0" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding SearchTypes}" SelectedItem="{Binding SelectedSearchType}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SearchTypeOption"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="Metodo"/>
+                <ComboBox Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch"
+                          ItemsSource="{Binding SearchNetworks}" SelectedItem="{Binding SelectedNetwork}">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SearchNetworkOption"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+
+              <!-- extended parameters -->
+              <Grid Grid.Row="0" Grid.RowSpan="4" Grid.Column="2" ColumnDefinitions="Auto,8,80" RowDefinitions="Auto,Auto,Auto,Auto"
+                    VerticalAlignment="Top">
+                <Grid.Styles>
+                  <Style Selector="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+                  <Style Selector="TextBox"><Setter Property="Margin" Value="0,1"/></Style>
+                </Grid.Styles>
+                <TextBlock Grid.Row="0" Text="Dimensione min. (MB)"/>
+                <TextBox Grid.Row="0" Grid.Column="2" Text="{Binding MinSizeText}"/>
+                <TextBlock Grid.Row="1" Text="Dimensione max. (MB)"/>
+                <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding MaxSizeText}"/>
+                <TextBlock Grid.Row="2" Text="Disponibilità"/>
+                <TextBox Grid.Row="2" Grid.Column="2" Text="{Binding AvailabilityText}"/>
+                <TextBlock Grid.Row="3" Text="Estensione"/>
+                <TextBox Grid.Row="3" Grid.Column="2" Text="{Binding ExtensionText}"/>
+              </Grid>
+
+              <StackPanel Grid.Row="0" Grid.RowSpan="4" Grid.Column="4" Spacing="6" Width="90" VerticalAlignment="Top">
+                <Button Content="Avvia" Command="{Binding SearchCommand}" Classes="accent"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                <Button Content="Annulla" Command="{Binding StopSearchCommand}" IsEnabled="{Binding SearchInProgress}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+                <Button Content="Reset" Command="{Binding ResetSearchCommand}"
+                        HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"/>
+              </StackPanel>
+            </Grid>
+          </HeaderedContentControl>
+
+          <HeaderedContentControl Grid.Column="2" Classes="group" Header="Link eD2K diretto">
+            <DockPanel>
+              <Button DockPanel.Dock="Bottom" Content="Avvia" Command="{Binding AddLinkCommand}" Margin="0,6,0,0"
+                      HorizontalAlignment="Right" MinWidth="90" HorizontalContentAlignment="Center"/>
+              <TextBox Text="{Binding Ed2kLink}" AcceptsReturn="True" TextWrapping="Wrap" Height="84"
+                       Watermark="ed2k://|file|…|/"/>
+            </DockPanel>
+          </HeaderedContentControl>
+        </Grid>
+
+        <!-- one tab per search, as in eMule -->
+        <DockPanel Grid.Row="1" Margin="0,0,0,2">
+          <TextBlock DockPanel.Dock="Right" Text="{Binding SearchStatus}" VerticalAlignment="Center" Margin="8,0"/>
+          <StackPanel Orientation="Horizontal" Margin="0,0,8,0">
+            <Image Classes="caption" Source="{StaticResource IconSearch}"/>
+            <TextBlock Classes="caption" Text="Risultati della ricerca"/>
+          </StackPanel>
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+            <TabStrip ItemsSource="{Binding SearchTabs}" SelectedItem="{Binding SelectedTab}">
+              <TabStrip.ItemTemplate>
+                <DataTemplate x:DataType="vm:SearchTab">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Header}" VerticalAlignment="Center" FontSize="12"
+                               Classes.live="{Binding Live}">
+                      <TextBlock.Styles>
+                        <Style Selector="TextBlock.live"><Setter Property="FontWeight" Value="SemiBold"/></Style>
+                      </TextBlock.Styles>
+                    </TextBlock>
+                    <Button Content="✕" Padding="4,0" FontSize="10" Background="Transparent" VerticalAlignment="Center"
+                            Command="{Binding $parent[TabStrip].((vm:MainViewModel)DataContext).CloseTabCommand}"
+                            CommandParameter="{Binding}" ToolTip.Tip="Chiudi"/>
+                  </StackPanel>
+                </DataTemplate>
+              </TabStrip.ItemTemplate>
+            </TabStrip>
+          </ScrollViewer>
+        </DockPanel>
+
+        <DataGrid x:Name="ResultsGrid" Grid.Row="2" ItemsSource="{Binding SelectedTab.Results}"
+                  SelectedItem="{Binding SelectedResult}" SelectionMode="Extended">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Scarica" Command="{Binding DownloadSelectedCommand}" CommandParameter="{x:Null}" FontWeight="SemiBold"/>
+              <Separator/>
+              <MenuItem Header="Copia link eD2K negli appunti" Command="{Binding CopyResultLinkCommand}"/>
+              <Separator/>
+              <MenuItem Header="Chiudi risultati" Command="{Binding CloseTabCommand}" CommandParameter="{x:Null}"/>
+              <MenuItem Header="Chiudi tutti i risultati" Command="{Binding CloseAllTabsCommand}"/>
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTemplateColumn Header="Nome file" Width="*" SortMemberPath="Name">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:SearchResultItem">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4,0" TextTrimming="CharacterEllipsis"
+                             Classes.queued="{Binding Queued}" Classes.known="{Binding Known}">
+                    <TextBlock.Styles>
+                      <Style Selector="TextBlock.known"><Setter Property="Foreground" Value="#008000"/></Style>
+                      <Style Selector="TextBlock.queued"><Setter Property="Foreground" Value="#D00000"/></Style>
+                    </TextBlock.Styles>
+                  </TextBlock>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTextColumn x:DataType="vm:SearchResultItem" Header="Dimensione" Binding="{Binding SizeText}" Width="95" SortMemberPath="Size"/>
+            <DataGridTextColumn x:DataType="vm:SearchResultItem" Header="Disponibilità" Binding="{Binding Sources}" Width="90"/>
+            <DataGridTextColumn x:DataType="vm:SearchResultItem" Header="Fonti complete" Binding="{Binding CompleteSources}" Width="100"/>
+            <DataGridTextColumn x:DataType="vm:SearchResultItem" Header="Tipo" Binding="{Binding Type}" Width="90"/>
+            <DataGridTextColumn x:DataType="vm:SearchResultItem" Header="ID file" Binding="{Binding HashHex}" Width="250"/>
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" Margin="0,6,0,0">
+          <Button Content="Scarica" Command="{Binding DownloadSelectedCommand}" CommandParameter="{x:Null}"
+                  Classes="accent" MinWidth="100" HorizontalContentAlignment="Center"/>
+          <Button Content="Chiudi tutti i risultati" Command="{Binding CloseAllTabsCommand}"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- ===================== File condivisi ===================== -->
+      <Grid IsVisible="{Binding IsSharedPage}" ColumnDefinitions="230,6,*" RowDefinitions="Auto,*,Auto">
+        <ListBox Grid.Row="0" Grid.RowSpan="3" Grid.Column="0" ItemsSource="{Binding SharedFilters}"
+                 SelectedItem="{Binding SelectedSharedFilter}" Background="White"
+                 BorderThickness="1" BorderBrush="{StaticResource LineBrush}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:SharedFilterOption">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Width="16" Height="16" Source="{StaticResource IconFolderSmall}"/>
+                <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Label}"/>
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <GridSplitter Grid.Row="0" Grid.RowSpan="3" Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+
+        <DockPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,4">
+          <Button DockPanel.Dock="Right" Content="Ricarica" Command="{Binding ReloadSharedCommand}"/>
+          <StackPanel Orientation="Horizontal">
+            <Image Classes="caption" Source="{StaticResource IconShared}"/>
+            <TextBlock Classes="caption" Text="{Binding SharedHeader}"/>
+          </StackPanel>
+        </DockPanel>
+        <DataGrid x:Name="SharedGrid" Grid.Row="1" Grid.Column="2" ItemsSource="{Binding SharedView}"
+                  SelectedItem="{Binding SelectedShared}" SelectionMode="Single">
+          <DataGrid.ContextMenu>
+            <ContextMenu>
+              <MenuItem Header="Apri" Command="{Binding OpenSharedFileCommand}" FontWeight="SemiBold"/>
+              <MenuItem Header="Mostra nel Finder" Command="{Binding RevealSharedFileCommand}"/>
+              <Separator/>
+              <MenuItem Header="Priorità">
+                <MenuItem Header="Molto bassa" Command="{Binding SetSharedPriorityCommand}" CommandParameter="4"/>
+                <MenuItem Header="Bassa" Command="{Binding SetSharedPriorityCommand}" CommandParameter="0"/>
+                <MenuItem Header="Normale" Command="{Binding SetSharedPriorityCommand}" CommandParameter="1"/>
+                <MenuItem Header="Alta" Command="{Binding SetSharedPriorityCommand}" CommandParameter="2"/>
+                <MenuItem Header="Rilascio" Command="{Binding SetSharedPriorityCommand}" CommandParameter="3"/>
+                <MenuItem Header="Auto" Command="{Binding SetSharedPriorityCommand}" CommandParameter="5"/>
+              </MenuItem>
+              <Separator/>
+              <MenuItem Header="Copia link eD2K negli appunti" Command="{Binding CopySharedLinkCommand}"/>
+            </ContextMenu>
+          </DataGrid.ContextMenu>
+          <DataGrid.Columns>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Nome file" Binding="{Binding Name}" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Dimensione" Binding="{Binding SizeText}" Width="90" SortMemberPath="Size"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Tipo" Binding="{Binding Type}" Width="80"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Priorità" Binding="{Binding PriorityText}" Width="105"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="ID file" Binding="{Binding HashHex}" Width="240"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Richieste" Binding="{Binding RequestsText}" Width="80"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Trasferiti" Binding="{Binding TransferredText}" Width="150" SortMemberPath="TransferredAll"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Fonti complete" Binding="{Binding CompleteSources}" Width="100"/>
+            <DataGridTextColumn x:DataType="vm:SharedFileItem" Header="Cartella" Binding="{Binding Folder}" Width="200"/>
+          </DataGrid.Columns>
+        </DataGrid>
+
+        <HeaderedContentControl Grid.Row="2" Grid.Column="2" Classes="group" Header="Statistiche" Margin="0,8,0,0">
+          <Grid ColumnDefinitions="Auto,24,*" RowDefinitions="Auto,Auto,Auto,Auto">
+            <Grid.Styles>
+              <Style Selector="TextBlock"><Setter Property="Margin" Value="0,1"/></Style>
+            </Grid.Styles>
+            <TextBlock Grid.Row="0" Grid.ColumnSpan="3" FontWeight="SemiBold"
+                       Text="{Binding SelectedShared.Name, FallbackValue='Seleziona un file'}" TextTrimming="CharacterEllipsis"/>
+            <TextBlock Grid.Row="1" Text="Richieste — sessione (totale):"/>
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding SelectedShared.RequestsText, FallbackValue=''}"/>
+            <TextBlock Grid.Row="2" Text="Accettati — sessione (totale):"/>
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding SelectedShared.AcceptsText, FallbackValue=''}"/>
+            <TextBlock Grid.Row="3" Text="Trasferiti — sessione (totale):"/>
+            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding SelectedShared.TransferredText, FallbackValue=''}"/>
+          </Grid>
+        </HeaderedContentControl>
+      </Grid>
+
+      <!-- ===================== Statistiche ===================== -->
+      <Grid IsVisible="{Binding IsStatsPage}" ColumnDefinitions="380,6,*" RowDefinitions="Auto,*">
+        <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal" Margin="0,0,0,4">
+          <Image Classes="caption" Source="{StaticResource IconStats}"/>
+          <TextBlock Classes="caption" Text="Statistiche"/>
+        </StackPanel>
+        <Border Grid.Row="1" Grid.Column="0" Background="White" BorderThickness="1" BorderBrush="{StaticResource LineBrush}">
+          <TreeView Classes="stats" ItemsSource="{Binding StatsTree}">
+            <TreeView.Styles>
+              <Style Selector="TreeViewItem" x:DataType="vm:StatRow">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/>
+              </Style>
+            </TreeView.Styles>
+            <TreeView.ItemTemplate>
+              <TreeDataTemplate x:DataType="vm:StatRow" ItemsSource="{Binding Children}">
+                <TextBlock Text="{Binding Text}" FontSize="12"/>
+              </TreeDataTemplate>
+            </TreeView.ItemTemplate>
+          </TreeView>
+        </Border>
+        <GridSplitter Grid.Row="0" Grid.RowSpan="2" Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+        <Grid Grid.Row="0" Grid.RowSpan="2" Grid.Column="2" RowDefinitions="*,6,*,6,*">
+          <c:StatGraph Grid.Row="0" Data="{Binding DownloadGraph}" Title="Download"/>
+          <c:StatGraph Grid.Row="2" Data="{Binding UploadGraph}" Title="Upload"/>
+          <c:StatGraph Grid.Row="4" Data="{Binding ConnectionsGraph}" Title="Connessioni"/>
+        </Grid>
+      </Grid>
+    </Panel>
+  </DockPanel>
+</Window>
